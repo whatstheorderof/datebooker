@@ -825,8 +825,12 @@
     const niceDate = dateObj.toLocaleDateString('en-GB', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     });
-    const [h] = state.time.split(':');
-    const hour12 = h > 12 ? (h - 12) + ':00 PM' : h + ':00 PM';
+    const [hStr, mStr] = state.time.split(':');
+    const h = parseInt(hStr, 10);
+    const m = parseInt(mStr, 10);
+    const ampm = h < 12 ? 'AM' : 'PM';
+    const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+    const hour12 = m === 0 ? `${h12}:00 ${ampm}` : `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
 
     // Update confirm screen text
     document.getElementById('confirm-name').textContent = state.name;
@@ -903,8 +907,12 @@
 
   /* ─── Share functions ─── */
   function buildShareText() {
-    const [h] = state.time.split(':');
-    const hour12 = h > 12 ? (h - 12) + ':00 PM' : h + ':00 PM';
+    const [hStr, mStr] = state.time.split(':');
+    const h = parseInt(hStr, 10);
+    const m = parseInt(mStr, 10);
+    const ampm = h < 12 ? 'AM' : 'PM';
+    const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+    const hour12 = m === 0 ? `${h12}:00 ${ampm}` : `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
     const dateObj = new Date(state.date + 'T' + state.time + ':00');
     const niceDate = dateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     const dietary = state.dietary ? `\nDietary: ${state.dietary}` : '';
