@@ -618,6 +618,11 @@
     </div>
 
     <div class="field-wrap">
+      <label class="field-label" for="your-number">your number 📱</label>
+      <input type="tel" class="date-input" id="your-number" placeholder="so I can text when I'm outside…" autocomplete="tel" />
+    </div>
+
+    <div class="field-wrap">
       <label class="field-label" for="pickup-address">your address ✨</label>
       <input type="text" class="date-input" id="pickup-address" placeholder="start typing your address…" autocomplete="street-address" />
     </div>
@@ -702,7 +707,7 @@
     updateToggleIcon();
   }
   /* ─── State ─── */
-  const state = { name: '', date: '', time: '', food: '', dietary: '', pickup: '', pickupNote: '' };
+  const state = { name: '', phone: '', date: '', time: '', food: '', dietary: '', pickup: '', pickupNote: '' };
 
   /* ─── Petals ─── */
   function spawnPetals() {
@@ -813,10 +818,13 @@
   /* ─── Pickup → Confirm ─── */
   function goToConfirm() {
     const name = document.getElementById('your-name').value.trim();
+    const phone = document.getElementById('your-number').value.trim();
     const addr = document.getElementById('pickup-address').value.trim();
     if (!name) { alert('what\'s your name? 🥺'); return; }
+    if (!phone) { alert('drop your number so I can text when I\'m outside! 📱'); return; }
     if (!addr) { alert('where am I picking you up from? 🚗'); return; }
     state.name = name;
+    state.phone = phone;
     state.pickup = addr;
     state.pickupNote = document.getElementById('pickup-note').value.trim();
 
@@ -842,6 +850,7 @@
     const noteRow = state.pickupNote ? `<div class="summary-row"><span class="s-icon">🗒️</span> ${state.pickupNote}</div>` : '';
     document.getElementById('summary-box').innerHTML = `
       <div class="summary-row"><span class="s-icon">👤</span> ${state.name}</div>
+      <div class="summary-row"><span class="s-icon">📱</span> ${state.phone}</div>
       <div class="summary-row"><span class="s-icon">📅</span> ${niceDate}</div>
       <div class="summary-row"><span class="s-icon">⏰</span> ${hour12}</div>
       <div class="summary-row"><span class="s-icon">🍴</span> ${state.food}</div>
@@ -853,7 +862,7 @@
     // Build calendar notes — structured and readable
     const dietaryNote = state.dietary ? `\nDietary: ${state.dietary}` : '';
     const pickupStr   = `\nPickup: ${state.pickup}${state.pickupNote ? ' (' + state.pickupNote + ')' : ''}`;
-    const calNotes    = `From: ${state.name}\nFood: ${state.food}${dietaryNote}${pickupStr}`;
+    const calNotes    = `From: ${state.name}\nPhone: ${state.phone}\nFood: ${state.food}${dietaryNote}${pickupStr}`;
     const start = formatGCalDate(dateObj);
     const end   = formatGCalDate(new Date(dateObj.getTime() + 2*60*60*1000));
     const calTitle = encodeURIComponent(`Date with Zane 💕`);
@@ -888,6 +897,7 @@
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           name:      state.name,
+          phone:     state.phone,
           date:      niceDate,
           time:      hour12,
           food:      state.food,
@@ -916,7 +926,7 @@
     const dateObj = new Date(state.date + 'T' + state.time + ':00');
     const niceDate = dateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     const dietary = state.dietary ? `\nDietary: ${state.dietary}` : '';
-    return `Hey Zane! 🌸 I filled in the date planner!\n\nName: ${state.name}\nDate: ${niceDate}\nTime: ${hour12}\nFood: ${state.food}${dietary}\nPickup: ${state.pickup}${state.pickupNote ? '\nNotes: ' + state.pickupNote : ''}`;
+    return `Hey Zane! 🌸 I filled in the date planner!\n\nName: ${state.name}\nPhone: ${state.phone}\nDate: ${niceDate}\nTime: ${hour12}\nFood: ${state.food}${dietary}\nPickup: ${state.pickup}${state.pickupNote ? '\nNotes: ' + state.pickupNote : ''}`;
   }
 
   function shareWhatsApp() {
@@ -957,8 +967,26 @@
 
   function generateICS(start, end, summary, description, location = '') {
     const uid = Date.now() + '@ourdate';
-    const locationLine = location ? `LOCATION:${location}` : '';
-    return [
+    // RFC 5545: newlines in DESCRIPTION must be escaped as \n (literal backslash-n)
+    // and special chars escaped; long lines must be folded at 75 chars
+    const escapeICS = str => str
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\n/g, '\\n');
+
+    const foldLine = line => {
+      // Fold lines longer than 75 octets per RFC 5545
+      const chunks = [];
+      while (line.length > 75) {
+        chunks.push(line.substring(0, 75));
+        line = ' ' + line.substring(75);
+      }
+      chunks.push(line);
+      return chunks.join('\r\n');
+    };
+
+    const lines = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//Our Date App//EN',
@@ -969,12 +997,13 @@
       `DTSTAMP:${formatICSDate(new Date())}`,
       `DTSTART:${formatICSDate(start)}`,
       `DTEND:${formatICSDate(end)}`,
-      `SUMMARY:${summary}`,
-      `DESCRIPTION:${description}`,
-      locationLine,
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].filter(Boolean).join('\r\n');
+      `SUMMARY:${escapeICS(summary)}`,
+      `DESCRIPTION:${escapeICS(description)}`,
+    ];
+    if (location) lines.push(`LOCATION:${escapeICS(location)}`);
+    lines.push('END:VEVENT', 'END:VCALENDAR');
+
+    return lines.map(foldLine).join('\r\n');
   }
 </script>
 </body>
