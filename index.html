@@ -408,6 +408,37 @@
     /* ── Scrollable tall screens (food screen) ── */
     #screen-4 .card { max-height: none; }
 
+    /* ── Share section ── */
+    .share-section {
+      width: 100%; margin-top: 4px; padding-top: 16px;
+      border-top: 1.5px dashed var(--dietary-border);
+    }
+    .share-label {
+      font-size: 0.78rem; font-weight: 700; color: var(--text-mid);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+    .share-btns {
+      display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+    }
+    .share-btn {
+      display: flex; align-items: center; gap: 6px;
+      border: none; border-radius: 50px;
+      padding: 10px 16px; font-family: 'Nunito', sans-serif;
+      font-size: 0.85rem; font-weight: 800; cursor: pointer;
+      transition: transform 0.15s; min-height: 44px;
+    }
+    .share-btn:active { transform: scale(0.96); }
+    .share-wa  { background: #25d366; color: white; }
+    .share-sms { background: #3478f6; color: white; }
+    .share-copy { background: var(--food-btn-bg); color: var(--text-dark);
+      border: 1.5px solid var(--input-border); }
+    .submit-status {
+      margin-top: 12px; font-size: 0.82rem; font-weight: 700;
+      color: var(--pink-dark); text-align: center; padding: 8px;
+      border-radius: 12px; background: var(--summary-bg);
+    }
+
     @keyframes heartPop {
       0% { transform: scale(1); } 30% { transform: scale(1.35); }
       60% { transform: scale(0.9); } 100% { transform: scale(1); }
@@ -582,6 +613,11 @@
     <div class="propose-sub" style="margin-bottom:20px;">i'm not a mind reader… yet 🙃</div>
 
     <div class="field-wrap">
+      <label class="field-label" for="your-name">your name 🌸</label>
+      <input type="text" class="date-input" id="your-name" placeholder="what do I call you?" autocomplete="given-name" />
+    </div>
+
+    <div class="field-wrap">
       <label class="field-label" for="pickup-address">your address ✨</label>
       <input type="text" class="date-input" id="pickup-address" placeholder="start typing your address…" autocomplete="street-address" />
     </div>
@@ -607,8 +643,8 @@
   </div>
   <div class="card">
     <div class="confirm-avatar-placeholder">🤭</div>
-    <div class="confirm-text">glad you didn't say no. be ready<br/>by <span id="confirm-time">6</span>, I'm coming to get you 🚗💕</div>
-    <div class="confirm-detail" id="confirm-date-food">17/05/2026 — Ramen</div>
+    <div class="confirm-text">glad you didn't say no, <span id="confirm-name">you</span>. be ready<br/>by <span id="confirm-time">6</span>, I'm coming to get you 🚗💕</div>
+    <div class="confirm-detail" id="confirm-date-food">17/05/2026</div>
 
     <div class="summary-box" id="summary-box"></div>
 
@@ -617,10 +653,32 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M21.35 11.1H12.18V13.83H18.69C18.36 17.64 15.19 19.27 12.19 19.27C8.36 19.27 5 16.25 5 12C5 7.9 8.2 4.73 12.2 4.73C15.29 4.73 17.1 6.7 17.1 6.7L19 4.72C19 4.72 16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12C2.03 17.05 6.16 22 12.25 22C17.6 22 21.5 18.33 21.5 12.91C21.5 11.76 21.35 11.1 21.35 11.1Z"/></svg>
         Add to Google Calendar
       </a>
-      <a class="btn-ical" id="ical-link" href="#" download="our-date.ics">
+      <a class="btn-ical" id="ical-link" href="#" download="date-with-zane.ics">
         📅 Download for Apple Calendar
       </a>
     </div>
+
+    <!-- Share section -->
+    <div class="share-section">
+      <div class="share-label">send your plans to Zane 💌</div>
+      <div class="share-btns">
+        <button class="share-btn share-wa" onclick="shareWhatsApp()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </button>
+        <button class="share-btn share-sms" onclick="shareSMS()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+          iMessage
+        </button>
+        <button class="share-btn share-copy" onclick="copyLink()" id="copy-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          Copy link
+        </button>
+      </div>
+    </div>
+
+    <!-- Formspree submission status -->
+    <div id="submit-status" style="display:none;" class="submit-status"></div>
 
     <p class="ps-text">P.S. normal people text. I made a website during lunch, for you. no big deal. 🙃</p>
   </div>
@@ -644,7 +702,7 @@
     updateToggleIcon();
   }
   /* ─── State ─── */
-  const state = { date: '', time: '', food: '', dietary: '', pickup: '', pickupNote: '' };
+  const state = { name: '', date: '', time: '', food: '', dietary: '', pickup: '', pickupNote: '' };
 
   /* ─── Petals ─── */
   function spawnPetals() {
@@ -754,8 +812,11 @@
 
   /* ─── Pickup → Confirm ─── */
   function goToConfirm() {
+    const name = document.getElementById('your-name').value.trim();
     const addr = document.getElementById('pickup-address').value.trim();
+    if (!name) { alert('what\'s your name? 🥺'); return; }
     if (!addr) { alert('where am I picking you up from? 🚗'); return; }
+    state.name = name;
     state.pickup = addr;
     state.pickupNote = document.getElementById('pickup-note').value.trim();
 
@@ -767,7 +828,8 @@
     const [h] = state.time.split(':');
     const hour12 = h > 12 ? (h - 12) + ':00 PM' : h + ':00 PM';
 
-    // Update confirm text
+    // Update confirm screen text
+    document.getElementById('confirm-name').textContent = state.name;
     document.getElementById('confirm-time').textContent = hour12;
     document.getElementById('confirm-date-food').textContent = `${niceDate} · ${state.food}`;
 
@@ -775,6 +837,7 @@
     const dietaryRow = state.dietary ? `<div class="summary-row"><span class="s-icon">🌿</span> ${state.dietary}</div>` : '';
     const noteRow = state.pickupNote ? `<div class="summary-row"><span class="s-icon">🗒️</span> ${state.pickupNote}</div>` : '';
     document.getElementById('summary-box').innerHTML = `
+      <div class="summary-row"><span class="s-icon">👤</span> ${state.name}</div>
       <div class="summary-row"><span class="s-icon">📅</span> ${niceDate}</div>
       <div class="summary-row"><span class="s-icon">⏰</span> ${hour12}</div>
       <div class="summary-row"><span class="s-icon">🍴</span> ${state.food}</div>
@@ -783,24 +846,90 @@
       ${noteRow}
     `;
 
-    // Build calendar links
-    const dietaryNote = state.dietary ? ` | Dietary: ${state.dietary}` : '';
-    const pickupNote  = ` | Pickup: ${state.pickup}${state.pickupNote ? ' (' + state.pickupNote + ')' : ''}`;
+    // Build calendar notes — structured and readable
+    const dietaryNote = state.dietary ? `\nDietary: ${state.dietary}` : '';
+    const pickupStr   = `\nPickup: ${state.pickup}${state.pickupNote ? ' (' + state.pickupNote + ')' : ''}`;
+    const calNotes    = `From: ${state.name}\nFood: ${state.food}${dietaryNote}${pickupStr}`;
     const start = formatGCalDate(dateObj);
     const end   = formatGCalDate(new Date(dateObj.getTime() + 2*60*60*1000));
-    const title = encodeURIComponent(`Our Date 💕 — ${state.food}`);
-    const desc  = encodeURIComponent(`We're having ${state.food} together 🥰${dietaryNote}${pickupNote}`);
+    const calTitle = encodeURIComponent(`Date with Zane 💕`);
+    const calDesc  = encodeURIComponent(calNotes);
 
-    const gcalURL = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${desc}&location=${encodeURIComponent(state.pickup)}`;
+    const gcalURL = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${calTitle}&dates=${start}/${end}&details=${calDesc}&location=${encodeURIComponent(state.pickup)}`;
     document.getElementById('gcal-link').href = gcalURL;
 
     // iCal
-    const icsContent = generateICS(dateObj, new Date(dateObj.getTime() + 2*60*60*1000), `Our Date 💕 — ${state.food}`, `We're having ${state.food} together 🥰${dietaryNote}${pickupNote}`, state.pickup);
+    const icsContent = generateICS(dateObj, new Date(dateObj.getTime() + 2*60*60*1000), `Date with Zane 💕`, calNotes, state.pickup);
     const blob = new Blob([icsContent], { type: 'text/calendar' });
     document.getElementById('ical-link').href = URL.createObjectURL(blob);
 
     goToScreen(6);
     launchConfetti();
+
+    // Auto-submit to Formspree
+    submitToFormspree(niceDate, hour12);
+  }
+
+  /* ─── Formspree auto-submit ─── */
+  async function submitToFormspree(niceDate, hour12) {
+    // ⚠️ Replace YOUR_FORM_ID below with your Formspree form ID
+    // Sign up free at formspree.io, create a form, copy the ID from the endpoint
+    const FORMSPREE_ID = 'mdajrrdj';
+    if (FORMSPREE_ID === 'YOUR_FORM_ID') return; // skip until configured
+
+    const statusEl = document.getElementById('submit-status');
+    try {
+      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          name:      state.name,
+          date:      niceDate,
+          time:      hour12,
+          food:      state.food,
+          dietary:   state.dietary || 'None',
+          pickup:    state.pickup,
+          notes:     state.pickupNote || '—',
+        })
+      });
+      if (res.ok) {
+        statusEl.style.display = 'block';
+        statusEl.textContent = '✅ Zane has been notified!';
+      }
+    } catch (e) {
+      // silent fail — share buttons are still there
+    }
+  }
+
+  /* ─── Share functions ─── */
+  function buildShareText() {
+    const [h] = state.time.split(':');
+    const hour12 = h > 12 ? (h - 12) + ':00 PM' : h + ':00 PM';
+    const dateObj = new Date(state.date + 'T' + state.time + ':00');
+    const niceDate = dateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    const dietary = state.dietary ? `\nDietary: ${state.dietary}` : '';
+    return `Hey Zane! 🌸 I filled in the date planner!\n\nName: ${state.name}\nDate: ${niceDate}\nTime: ${hour12}\nFood: ${state.food}${dietary}\nPickup: ${state.pickup}${state.pickupNote ? '\nNotes: ' + state.pickupNote : ''}`;
+  }
+
+  function shareWhatsApp() {
+    const text = encodeURIComponent(buildShareText());
+    window.open(`https://wa.me/?text=${text}`, '_blank');
+  }
+
+  function shareSMS() {
+    const text = encodeURIComponent(buildShareText());
+    // Works on iOS and Android
+    window.open(`sms:&body=${text}`, '_blank');
+  }
+
+  function copyLink() {
+    navigator.clipboard.writeText(buildShareText()).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Copied!`;
+      setTimeout(() => {
+        btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg> Copy link`;
+      }, 2000);
+    });
   }
 
   function formatGCalDate(d) {
