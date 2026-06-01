@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>date planner 🌸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Light theme (default) ── */
+    :root {
+      --pink:            #f9b4c8;
+      --pink-light:      #fde8ef;
+      --pink-dark:       #e07095;
+      --lavender:        #c8b8e8;
+      --lavender-light:  #ede6f8;
+      --bg:              #fdf6f0;
+      --text-dark:       #3d1a2e;
+      --text-mid:        #7a3a55;
+      --text-soft:       #b07090;
+      --card-bg:         rgba(255,255,255,0.88);
+      --card-border:     rgba(255,255,255,0.7);
+      --input-bg:        rgba(255,255,255,0.7);
+      --input-border:    rgba(180,80,110,0.18);
+      --food-btn-bg:     rgba(240,232,255,0.55);
+      --summary-bg:      #fde8ef;
+      --shadow:          0 8px 40px rgba(180,80,110,0.13);
+      --dot-inactive:    #c8b8e8;
+      --dietary-border:  rgba(180,80,110,0.15);
+    }
+
+    /* ── Dark theme ── */
+    [data-theme="dark"] {
+      --pink:            #e8789a;
+      --pink-light:      #3a1e2a;
+      --pink-dark:       #e07095;
+      --lavender:        #7a6a9a;
+      --lavender-light:  #2a2040;
+      --bg:              #1a0f18;
+      --text-dark:       #f5e0ea;
+      --text-mid:        #c090aa;
+      --text-soft:       #8a607a;
+      --card-bg:         rgba(38,20,34,0.92);
+      --card-border:     rgba(255,255,255,0.07);
+      --input-bg:        rgba(255,255,255,0.06);
+      --input-border:    rgba(232,120,154,0.22);
+      --food-btn-bg:     rgba(60,40,70,0.7);
+      --summary-bg:      rgba(58,30,42,0.9);
+      --shadow:          0 8px 40px rgba(0,0,0,0.5);
+      --dot-inactive:    #4a3558;
+      --dietary-border:  rgba(232,120,154,0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { height: 100%; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100%;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s;
+      /* prevent iOS tap highlight */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Theme toggle ── */
+    .theme-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 50px;
+      padding: 7px 13px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      transition: transform 0.15s;
+      line-height: 1;
+    }
+    .theme-toggle:hover { transform: scale(1.1); }
+
+    /* ── Floating petals ── */
+    .petal {
+      position: fixed;
+      pointer-events: none;
+      animation: floatPetal linear infinite;
+      z-index: 0;
+    }
+    @keyframes floatPetal {
+      0%   { transform: translateY(-30px) rotate(0deg);   opacity: 0; }
+      10%  { opacity: 0.55; }
+      90%  { opacity: 0.35; }
+      100% { transform: translateY(110dvh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Screen system ── */
+    .screen {
+      display: none;
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      padding: 16px 16px 32px;
+      animation: fadeSlideIn 0.45s cubic-bezier(.4,0,.2,1);
+    }
+    .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0)   scale(1); }
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 32px 24px 28px;
+      width: 100%;
+      text-align: center;
+      border: 1.5px solid var(--card-border);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      background-image:
+        radial-gradient(circle, var(--pink) 1.5px, transparent 1.5px),
+        radial-gradient(circle, var(--lavender) 1.5px, transparent 1.5px);
+      background-size: 60px 60px, 80px 80px;
+      background-position: 20px 20px, 50px 50px;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    /* ── Screen 1 ── */
+    .cat-placeholder {
+      width: 120px; height: 120px;
+      background: linear-gradient(135deg, var(--pink-light), var(--lavender-light));
+      border-radius: 22px;
+      margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+      box-shadow: 0 4px 20px rgba(180,80,110,0.15);
+    }
+    .propose-text {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.2rem, 5vw, 1.55rem);
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .propose-sub {
+      font-size: 0.85rem;
+      color: var(--text-mid);
+      margin-bottom: 28px;
+    }
+    .btn-group {
+      display: flex; flex-direction: column;
+      gap: 12px; align-items: center;
+      position: relative; height: 100px;
+    }
+    .btn-yes {
+      background: var(--pink);
+      color: var(--text-dark);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 1.05rem;
+      border: none; border-radius: 50px;
+      padding: 14px 52px; cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 18px rgba(249,180,200,0.45);
+      margin-top: 52px;
+      /* bigger tap target on mobile */
+      min-height: 50px;
+    }
+    .btn-yes:active { transform: scale(0.97); }
+    .btn-no {
+      background: var(--lavender);
+      color: var(--text-dark);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700; font-size: 0.9rem;
+      border: none; border-radius: 50px;
+      padding: 10px 32px; cursor: pointer;
+      position: absolute; top: 0;
+      transition: left 0.05s, top 0.05s;
+      min-height: 44px;
+    }
+
+    /* ── Screen 2 ── */
+    .surprise-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      font-weight: 900; color: var(--text-dark);
+      line-height: 1.15; margin-bottom: 10px;
+    }
+    .surprise-sub {
+      font-size: 0.9rem; color: var(--text-mid);
+      margin-bottom: 28px;
+    }
+
+    /* ── Screens 3–5 shared ── */
+    .screen-icon { font-size: 2.2rem; margin-bottom: 14px; display: block; }
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.3rem, 5vw, 1.7rem);
+      font-weight: 700; color: var(--text-dark);
+      margin-bottom: 22px; line-height: 1.25;
+    }
+    .field-label {
+      font-size: 0.78rem; font-weight: 700;
+      color: var(--text-mid); text-align: left;
+      display: block; margin-bottom: 6px;
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .field-wrap { width: 100%; margin-bottom: 16px; }
+
+    .date-input, .time-select {
+      width: 100%; padding: 14px 18px;
+      border: 1.5px solid var(--input-border);
+      border-radius: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem; color: var(--text-dark);
+      background: var(--input-bg);
+      outline: none; appearance: none; -webkit-appearance: none;
+      transition: border-color 0.2s, background 0.3s;
+      /* iOS fix: prevent zoom on focus */
+      font-size: max(16px, 1rem);
+    }
+    .date-input:focus, .time-select:focus { border-color: var(--pink-dark); }
+    /* Dark mode native date picker icon tint */
+    [data-theme="dark"] .date-input::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: '⌄';
+      position: absolute; right: 18px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-mid); pointer-events: none; font-size: 1.1rem;
+    }
+    .time-select { cursor: pointer; padding-right: 40px; }
+
+    /* ── Food grid ── */
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-bottom: 20px; width: 100%;
+    }
+    .food-btn {
+      background: var(--food-btn-bg);
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 14px 6px 12px;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.82rem; font-weight: 700;
+      color: var(--text-dark); text-align: center;
+      transition: all 0.18s;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 6px;
+      min-height: 76px;
+    }
+    .food-btn .food-emoji { font-size: 1.7rem; }
+    .food-btn:active, .food-btn:hover {
+      background: var(--pink-light);
+      border-color: var(--pink-dark);
+      transform: translateY(-2px);
+    }
+    .food-btn.selected {
+      background: var(--pink-light);
+      border-color: var(--pink-dark);
+      box-shadow: 0 4px 14px rgba(224,112,149,0.35);
+    }
+
+    /* ── Dietary ── */
+    .dietary-section {
+      width: 100%; margin-top: 4px;
+      padding-top: 16px;
+      border-top: 1.5px dashed var(--dietary-border);
+    }
+
+    /* ── Confirmation ── */
+    .confirm-avatar-placeholder {
+      width: 110px; height: 110px; border-radius: 50%;
+      background: linear-gradient(135deg, #e8d5b7, #d4a85a);
+      margin: 0 auto 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 50px;
+      box-shadow: 0 6px 24px rgba(180,80,110,0.15);
+    }
+    .confirm-text {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.1rem, 4.5vw, 1.45rem);
+      font-weight: 700; color: var(--text-dark);
+      line-height: 1.35; margin-bottom: 6px;
+    }
+    .confirm-detail {
+      font-size: 0.88rem; color: var(--text-mid); margin-bottom: 20px;
+    }
+    .ps-text {
+      font-size: 0.72rem; color: var(--text-soft);
+      font-style: italic; margin-top: 14px; line-height: 1.5;
+    }
+    .summary-box {
+      background: var(--summary-bg);
+      border-radius: 16px; padding: 12px 16px;
+      margin-bottom: 18px; width: 100%; text-align: left;
+      transition: background 0.3s;
+    }
+    .summary-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.87rem; color: var(--text-dark);
+      padding: 4px 0; font-weight: 600;
+    }
+    .summary-row .s-icon { font-size: 1rem; flex-shrink: 0; }
+
+    /* ── Calendar buttons ── */
+    .cal-btns {
+      display: flex; flex-direction: column;
+      gap: 10px; width: 100%; margin-bottom: 12px;
+    }
+    .btn-gcal {
+      background: linear-gradient(135deg, #4285f4, #34a853);
+      color: white; font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 0.95rem; border: none;
+      border-radius: 50px; padding: 14px 24px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 18px rgba(66,133,244,0.3);
+      text-decoration: none; min-height: 50px;
+    }
+    .btn-gcal:active { transform: scale(0.98); }
+    .btn-ical {
+      background: linear-gradient(135deg, #555, #222);
+      color: white; font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 0.95rem; border: none;
+      border-radius: 50px; padding: 14px 24px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.15s;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      text-decoration: none; min-height: 50px;
+    }
+    .btn-ical:active { transform: scale(0.98); }
+
+    /* ── Primary button ── */
+    .btn-primary {
+      background: var(--pink); color: var(--text-dark);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 1rem; border: none;
+      border-radius: 50px; padding: 15px 40px; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 18px rgba(249,180,200,0.45);
+      width: 100%; min-height: 50px;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* ── Confetti ── */
+    .confetti-piece {
+      position: fixed; border-radius: 2px;
+      pointer-events: none; z-index: 9999;
+      animation: confettiFall 2.5s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-10px) rotate(0deg);   opacity: 1; }
+      100% { transform: translateY(110dvh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── Progress dots ── */
+    .progress-dots {
+      display: flex; gap: 7px;
+      justify-content: center; margin-bottom: 16px;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--dot-inactive);
+      transition: background 0.3s, transform 0.3s;
+    }
+    .dot.active { background: var(--pink-dark); transform: scale(1.3); }
+
+    /* ── Mobile refinements ── */
+    @media (max-width: 420px) {
+      .card { padding: 26px 18px 24px; border-radius: 22px; }
+      .food-grid { gap: 8px; }
+      .food-btn { padding: 12px 4px 10px; font-size: 0.78rem; min-height: 68px; }
+      .food-btn .food-emoji { font-size: 1.5rem; }
+      .surprise-title { font-size: 1.5rem; }
+    }
+
+    /* ── Scrollable tall screens (food screen) ── */
+    #screen-4 .card { max-height: none; }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); } 30% { transform: scale(1.35); }
+      60% { transform: scale(0.9); } 100% { transform: scale(1); }
+    }
+    .heart-pop { animation: heartPop 0.4s ease; }
+  </style>
+</head>
+<body>
+
+<button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">🌙</button>
+
+<!-- ═══════════════════════════════
+     SCREEN 1 — The Ask
+     ═══════════════════════════════ -->
+<div class="screen active" id="screen-1">
+  <div class="card" style="position:relative; overflow:hidden;">
+    <div class="cat-placeholder">🐱</div>
+    <div class="propose-text">🌸 Will you go on a date with me?</div>
+    <div class="propose-sub">no pressure... but also yes pressure 🥺</div>
+    <div class="btn-group" id="btn-group" style="height:100px;">
+      <button class="btn-no" id="btn-no" onmouseenter="runAway()" ontouchstart="runAway()">
+        no... 🙈
+      </button>
+      <button class="btn-yes" onclick="goToScreen(2)" style="margin-top:52px;">
+        YES 💝
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 2 — Surprise!
+     ═══════════════════════════════ -->
+<div class="screen" id="screen-2">
+  <div class="card">
+    <div style="font-size:3rem; margin-bottom:12px;">🥹✨</div>
+    <div class="surprise-title">WAIT YOU ACTUALLY<br/>SAID YES?? 😭</div>
+    <div class="surprise-sub">i was so ready for you to say no 😅</div>
+    <button class="btn-primary" onclick="goToScreen(3)">okay okay! →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 3 — Pick date + time
+     ═══════════════════════════════ -->
+<div class="screen" id="screen-3">
+  <div class="progress-dots">
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+  <div class="card">
+    <span class="screen-icon">📅🐾</span>
+    <div class="section-title">So… when are you free?</div>
+
+    <div class="field-wrap">
+      <label class="field-label" for="date-pick">Pick a Day ✨</label>
+      <input type="date" class="date-input" id="date-pick" />
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label" for="time-pick">What Time? ⏰</label>
+      <div class="select-wrap">
+        <select class="time-select" id="time-pick">
+          <option value="" disabled selected>Select a time...</option>
+          <option value="17:00">5:00 PM — we eating with the retirees</option>
+          <option value="18:00">6:00 PM — you're making me hungry already</option>
+          <option value="19:00">7:00 PM — this is the right answer tbh</option>
+          <option value="20:00">8:00 PM — okay now we're being fancy</option>
+          <option value="21:00">9:00 PM — look at us, so mysterious</option>
+          <option value="22:00">10:00 PM — okay we're not eating anymore are we</option>
+          <option value="23:00">11:00 PM — this is a vibe not a meal</option>
+          <option value="00:00">12:00 AM — nightcap? 😏🥂</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="goToFood()">next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 4 — Food picker
+     ═══════════════════════════════ -->
+<div class="screen" id="screen-4">
+  <div class="progress-dots">
+    <div class="dot"></div>
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+  <div class="card">
+    <div class="section-title">What are we feeling? 🍽️✨</div>
+    <div class="food-grid">
+      <button class="food-btn" data-food="Pizza" onclick="selectFood(this)">
+        <span class="food-emoji">🍕</span>Pizza
+      </button>
+      <button class="food-btn" data-food="Sushi" onclick="selectFood(this)">
+        <span class="food-emoji">🍣</span>Sushi
+      </button>
+      <button class="food-btn" data-food="Burgers" onclick="selectFood(this)">
+        <span class="food-emoji">🍔</span>Burgers
+      </button>
+      <button class="food-btn" data-food="Pasta" onclick="selectFood(this)">
+        <span class="food-emoji">🍝</span>Pasta
+      </button>
+      <button class="food-btn" data-food="Tacos" onclick="selectFood(this)">
+        <span class="food-emoji">🌮</span>Tacos
+      </button>
+      <button class="food-btn" data-food="Ramen" onclick="selectFood(this)">
+        <span class="food-emoji">🍜</span>Ramen
+      </button>
+      <button class="food-btn" data-food="Steak" onclick="selectFood(this)">
+        <span class="food-emoji">🥩</span>Steak
+      </button>
+      <button class="food-btn" data-food="Thai" onclick="selectFood(this)">
+        <span class="food-emoji">🍛</span>Thai
+      </button>
+      <button class="food-btn" data-food="Greek" onclick="selectFood(this)">
+        <span class="food-emoji">🫒</span>Greek
+      </button>
+      <button class="food-btn" data-food="Indian" onclick="selectFood(this)">
+        <span class="food-emoji">🍲</span>Indian
+      </button>
+      <button class="food-btn" data-food="BBQ" onclick="selectFood(this)">
+        <span class="food-emoji">🔥</span>BBQ
+      </button>
+      <button class="food-btn" data-food="Brunch" onclick="selectFood(this)">
+        <span class="food-emoji">🥞</span>Brunch
+      </button>
+    </div>
+
+    <div class="dietary-section">
+      <label class="field-label" for="dietary-select">Any dietary requirements? 🌿</label>
+      <div class="select-wrap" style="margin-bottom:10px;">
+        <select class="time-select" id="dietary-select" onchange="handleDietarySelect(this)">
+          <option value="" selected>None — I eat everything 😋</option>
+          <option value="Vegetarian">🥗 Vegetarian</option>
+          <option value="Vegan">🌱 Vegan</option>
+          <option value="Gluten-free">🌾 Gluten-free</option>
+          <option value="Dairy-free">🥛 Dairy-free</option>
+          <option value="Halal">☪️ Halal</option>
+          <option value="Kosher">✡️ Kosher</option>
+          <option value="Nut allergy">🥜 Nut allergy</option>
+          <option value="Pescatarian">🐟 Pescatarian</option>
+          <option value="Liquid diet">🥤 Liquid diet — drinks only</option>
+          <option value="No food needed">😏 No food needed</option>
+          <option value="Other">✏️ Other — I'll tell you below</option>
+        </select>
+      </div>
+      <input type="text" class="date-input" id="dietary-other" placeholder="tell me more… 🫶" style="display:none; margin-top:4px;" />
+    </div>
+
+    <button class="btn-primary" style="margin-top:20px;" onclick="goToPickup()">next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 5 — Pickup location
+     ═══════════════════════════════ -->
+<div class="screen" id="screen-5">
+  <div class="progress-dots">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot active"></div>
+    <div class="dot"></div>
+  </div>
+  <div class="card">
+    <span class="screen-icon">🚗💨</span>
+    <div class="section-title">where should I pick you up? 📍</div>
+    <div class="propose-sub" style="margin-bottom:20px;">i'm not a mind reader… yet 🙃</div>
+
+    <div class="field-wrap">
+      <label class="field-label" for="pickup-address">your address ✨</label>
+      <input type="text" class="date-input" id="pickup-address" placeholder="start typing your address…" autocomplete="street-address" />
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label" for="pickup-note">any notes? 🗒️ <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+      <input type="text" class="date-input" id="pickup-note" placeholder="e.g. buzz flat 3, I'll be outside…" />
+    </div>
+
+    <button class="btn-primary" onclick="goToConfirm()">set the date! 💖</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 6 — Confirmation
+     ═══════════════════════════════ -->
+<div class="screen" id="screen-6">
+  <div class="progress-dots">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot active"></div>
+  </div>
+  <div class="card">
+    <div class="confirm-avatar-placeholder">🤭</div>
+    <div class="confirm-text">glad you didn't say no. be ready<br/>by <span id="confirm-time">6</span>, I'm coming to get you 🚗💕</div>
+    <div class="confirm-detail" id="confirm-date-food">17/05/2026 — Ramen</div>
+
+    <div class="summary-box" id="summary-box"></div>
+
+    <div class="cal-btns">
+      <a class="btn-gcal" id="gcal-link" href="#" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M21.35 11.1H12.18V13.83H18.69C18.36 17.64 15.19 19.27 12.19 19.27C8.36 19.27 5 16.25 5 12C5 7.9 8.2 4.73 12.2 4.73C15.29 4.73 17.1 6.7 17.1 6.7L19 4.72C19 4.72 16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12C2.03 17.05 6.16 22 12.25 22C17.6 22 21.5 18.33 21.5 12.91C21.5 11.76 21.35 11.1 21.35 11.1Z"/></svg>
+        Add to Google Calendar
+      </a>
+      <a class="btn-ical" id="ical-link" href="#" download="our-date.ics">
+        📅 Download for Apple Calendar
+      </a>
+    </div>
+
+    <p class="ps-text">P.S. normal people text. I made a website during lunch, for you. no big deal. 🙃</p>
+  </div>
+</div>
+
+<script>
+  /* ─── Theme ─── */
+  const saved = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const initTheme = saved || (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', initTheme);
+  function updateToggleIcon() {
+    document.getElementById('theme-toggle').textContent =
+      document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+  }
+  updateToggleIcon();
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    updateToggleIcon();
+  }
+  /* ─── State ─── */
+  const state = { date: '', time: '', food: '', dietary: '', pickup: '', pickupNote: '' };
+
+  /* ─── Petals ─── */
+  function spawnPetals() {
+    const emojis = ['🌸','🌺','💮','🌷','💗'];
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      p.style.cssText = `
+        left: ${Math.random() * 100}vw;
+        top: -30px;
+        font-size: ${10 + Math.random() * 10}px;
+        animation-duration: ${6 + Math.random() * 8}s;
+        animation-delay: ${Math.random() * 8}s;
+      `;
+      document.body.appendChild(p);
+    }
+  }
+  spawnPetals();
+
+  /* ─── Confetti ─── */
+  function launchConfetti() {
+    const colors = ['#f9b4c8','#c8b8e8','#fde8ef','#e07095','#f0c040'];
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `
+        left: ${Math.random() * 100}vw;
+        top: -10px;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        width: ${5 + Math.random() * 7}px;
+        height: ${5 + Math.random() * 7}px;
+        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        animation-delay: ${Math.random() * 0.8}s;
+        animation-duration: ${1.8 + Math.random() * 1.2}s;
+      `;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }
+  }
+
+  /* ─── Screen navigation ─── */
+  function goToScreen(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const next = document.getElementById('screen-' + n);
+    if (next) {
+      next.classList.add('active');
+      if (n === 2) launchConfetti();
+    }
+  }
+
+  /* ─── NO button runs away ─── */
+  let noClicks = 0;
+  const noTaunts = ['no... 🙈','nope 🏃','catch me!','lol no','...run','stop it'];
+  function runAway() {
+    const btn = document.getElementById('btn-no');
+    const group = document.getElementById('btn-group');
+    const gRect = group.getBoundingClientRect();
+    const cardEl = btn.closest('.card');
+    const cRect = cardEl.getBoundingClientRect();
+    const maxX = cRect.width - btn.offsetWidth - 20;
+    const maxY = cRect.height - btn.offsetHeight - 20;
+    const newLeft = 10 + Math.random() * maxX;
+    const newTop  = 10 + Math.random() * maxY;
+    btn.style.left = newLeft + 'px';
+    btn.style.top  = newTop + 'px';
+    btn.style.position = 'absolute';
+    cardEl.style.position = 'relative';
+    noClicks = Math.min(noClicks + 1, noTaunts.length - 1);
+    btn.textContent = noTaunts[noClicks];
+  }
+
+  /* ─── Date screen → Food ─── */
+  function goToFood() {
+    const d = document.getElementById('date-pick').value;
+    const t = document.getElementById('time-pick').value;
+    if (!d || !t) {
+      alert('pick a day and a time first! 🥺');
+      return;
+    }
+    state.date = d;
+    state.time = t;
+    goToScreen(4);
+  }
+
+  /* ─── Food selection ─── */
+  function selectFood(btn) {
+    document.querySelectorAll('.food-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.food = btn.dataset.food;
+  }
+
+  /* ─── Dietary toggle ─── */
+  function handleDietarySelect(sel) {
+    const other = document.getElementById('dietary-other');
+    other.style.display = sel.value === 'Other' ? 'block' : 'none';
+  }
+
+  /* ─── Food → Pickup ─── */
+  function goToPickup() {
+    if (!state.food) { alert('pick something to eat! 🍽️'); return; }
+    const dietarySel = document.getElementById('dietary-select').value;
+    const dietaryOther = document.getElementById('dietary-other').value.trim();
+    state.dietary = dietarySel === 'Other' ? (dietaryOther || 'Other') : dietarySel;
+    goToScreen(5);
+  }
+
+  /* ─── Pickup → Confirm ─── */
+  function goToConfirm() {
+    const addr = document.getElementById('pickup-address').value.trim();
+    if (!addr) { alert('where am I picking you up from? 🚗'); return; }
+    state.pickup = addr;
+    state.pickupNote = document.getElementById('pickup-note').value.trim();
+
+    // Format date nicely
+    const dateObj = new Date(state.date + 'T' + state.time + ':00');
+    const niceDate = dateObj.toLocaleDateString('en-GB', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+    const [h] = state.time.split(':');
+    const hour12 = h > 12 ? (h - 12) + ':00 PM' : h + ':00 PM';
+
+    // Update confirm text
+    document.getElementById('confirm-time').textContent = hour12;
+    document.getElementById('confirm-date-food').textContent = `${niceDate} · ${state.food}`;
+
+    // Summary box
+    const dietaryRow = state.dietary ? `<div class="summary-row"><span class="s-icon">🌿</span> ${state.dietary}</div>` : '';
+    const noteRow = state.pickupNote ? `<div class="summary-row"><span class="s-icon">🗒️</span> ${state.pickupNote}</div>` : '';
+    document.getElementById('summary-box').innerHTML = `
+      <div class="summary-row"><span class="s-icon">📅</span> ${niceDate}</div>
+      <div class="summary-row"><span class="s-icon">⏰</span> ${hour12}</div>
+      <div class="summary-row"><span class="s-icon">🍴</span> ${state.food}</div>
+      ${dietaryRow}
+      <div class="summary-row"><span class="s-icon">📍</span> ${state.pickup}</div>
+      ${noteRow}
+    `;
+
+    // Build calendar links
+    const dietaryNote = state.dietary ? ` | Dietary: ${state.dietary}` : '';
+    const pickupNote  = ` | Pickup: ${state.pickup}${state.pickupNote ? ' (' + state.pickupNote + ')' : ''}`;
+    const start = formatGCalDate(dateObj);
+    const end   = formatGCalDate(new Date(dateObj.getTime() + 2*60*60*1000));
+    const title = encodeURIComponent(`Our Date 💕 — ${state.food}`);
+    const desc  = encodeURIComponent(`We're having ${state.food} together 🥰${dietaryNote}${pickupNote}`);
+
+    const gcalURL = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${desc}&location=${encodeURIComponent(state.pickup)}`;
+    document.getElementById('gcal-link').href = gcalURL;
+
+    // iCal
+    const icsContent = generateICS(dateObj, new Date(dateObj.getTime() + 2*60*60*1000), `Our Date 💕 — ${state.food}`, `We're having ${state.food} together 🥰${dietaryNote}${pickupNote}`, state.pickup);
+    const blob = new Blob([icsContent], { type: 'text/calendar' });
+    document.getElementById('ical-link').href = URL.createObjectURL(blob);
+
+    goToScreen(6);
+    launchConfetti();
+  }
+
+  function formatGCalDate(d) {
+    return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  }
+
+  function pad2(n) { return String(n).padStart(2,'0'); }
+
+  function formatICSDate(d) {
+    return d.getUTCFullYear()
+      + pad2(d.getUTCMonth()+1)
+      + pad2(d.getUTCDate()) + 'T'
+      + pad2(d.getUTCHours())
+      + pad2(d.getUTCMinutes())
+      + pad2(d.getUTCSeconds()) + 'Z';
+  }
+
+  function generateICS(start, end, summary, description, location = '') {
+    const uid = Date.now() + '@ourdate';
+    const locationLine = location ? `LOCATION:${location}` : '';
+    return [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Our Date App//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      `UID:${uid}`,
+      `DTSTAMP:${formatICSDate(new Date())}`,
+      `DTSTART:${formatICSDate(start)}`,
+      `DTEND:${formatICSDate(end)}`,
+      `SUMMARY:${summary}`,
+      `DESCRIPTION:${description}`,
+      locationLine,
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].filter(Boolean).join('\r\n');
+  }
+</script>
+</body>
+</html>
